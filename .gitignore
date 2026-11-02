@@ -12,12 +12,12 @@ env/
 venv/
 
 # Environment variables & secrets
-.env
 *.env
 !.env.example
 
 # IDE & OS files
-.vscode/
 .idea/
 .DS_Store
 *.log
+config.bat
+node_modules
