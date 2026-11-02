@@ -22,3 +22,8 @@ langsmith>=0.1.100
 tavily-python>=0.5.0
 psycopg[binary]>=3.2.0
 psycopg-pool>=3.2.0
+
+# MCP (Model Context Protocol) Stack
+langchain-mcp-adapters>=0.1.0
+mcp>=1.0.0
+uv>=0.4.0

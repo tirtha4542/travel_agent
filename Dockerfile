@@ -25,15 +25,24 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
-# Copy application source code and assets
+# Create a non-root user for security best practices
+RUN useradd -m -u 1000 appuser
+
+# Pre-warm / pre-cache aviationstack-mcp so it is instantly ready in production
+USER appuser
+RUN uvx --from aviationstack-mcp python -c "print('AviationStack MCP ready')" || true
+USER root
+
+# Copy application source code, assets, and MCP client modules
 COPY app/ ./app/
 COPY templates/ ./templates/
 COPY static/ ./static/
 COPY app.py .
+COPY mcp_flight.py .
+COPY mcp_clint.py .
 
-# Create a non-root user for security best practices
-RUN useradd -m -u 1000 appuser && \
-    chown -R appuser:appuser /app
+# Assign ownership to appuser
+RUN chown -R appuser:appuser /app
 
 # Switch to non-root user
 USER appuser
@@ -47,4 +56,3 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
 
 # Start Uvicorn server dynamically binding to Render's $PORT or defaulting to 8000
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
-
